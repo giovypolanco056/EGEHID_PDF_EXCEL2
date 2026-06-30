@@ -11,6 +11,7 @@ from processors.base import BaseProcessor
 from processors.nota_credito import (
     FacturaProcessor,
     NotaCreditoProcessor,
+    NotaDebitoProcessor,
     Tipo3Processor,
     Tipo4Processor,
     Tipo5Processor,
@@ -20,6 +21,7 @@ from processors.nota_credito import (
 _MAP: dict[str, type[BaseProcessor]] = {
     "factura":      FacturaProcessor,
     "nota_credito": NotaCreditoProcessor,
+    "nota_debito":  NotaDebitoProcessor,
     "tipo3":        Tipo3Processor,
     "tipo4":        Tipo4Processor,
     "tipo5":        Tipo5Processor,
