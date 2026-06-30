@@ -2,7 +2,7 @@
 """
 processors/nota_credito.py
 
-Procesador para Notas de Crédito / Facturas EGEHID.
+Procesador para Notas de Crédito / Notas de Débito / Facturas EGEHID.
 Envuelve la lógica existente en extractor_encabezado.py,
 extractor_detalle.py y generador_excel.py.
 """
@@ -37,6 +37,15 @@ class FacturaProcessor(NotaCreditoProcessor):
     """Factura usa la misma lógica que Nota de Crédito por ahora.
     Separar cuando el formato de extracción difiera."""
     nombre = "Factura"
+
+
+class NotaDebitoProcessor(NotaCreditoProcessor):
+    """Nota de Débito usa la misma lógica de extracción que Nota de
+    Crédito (extractor_encabezado.py ya detecta y diferencia el tipo
+    por el prefijo del NCF / título del PDF). generador_excel.py
+    selecciona automáticamente la plantilla de 36 columnas porque lee
+    encabezado["tipo_documento"] == "nota_debito"."""
+    nombre = "Nota de Débito"
 
 
 class Tipo3Processor(NotaCreditoProcessor):
