@@ -47,179 +47,245 @@ NOMBRE_HOJA = "Facturacion"
 #                           la celda se deja vacía y el header de fila 2
 #                           se pinta gris en vez de rojo.
 
-# ── Plantilla: NOTA DE CRÉDITO (31 columnas, A-AE) ────────────────────────────
-COLS_NOTA_CREDITO = [
-    ( 1,  "tipo_linea",             "Tipo de Linea",                    "Tipo de Linea",               14),
-    ( 2,  "ncf",                    "NCF",                              "NCF",                         22),
-    ( 3,  "fecha_documento",        "Fecha del Documento",              "Nombre Item",                 24),
-    ( 4,  "numero_documento",       "Número Factura Interna",           "Descripción Item",            22),
-    ( 5,  "ind_ingreso",            "Tipo de Ingresos",                 "Indicador Bien o Servicio",   20),
-    ( 6,  "tipo_pago",              "Tipo de Pago",                     "Indicador Tasa ITBIS",        18),
-    ( 7,  "fecha_vencimiento",      "Fecha Limite Pago",                "Cantidad Item",               20),
-    ( 8,  "moneda",                 "Moneda",                           "Precio Unitario Item",        16),
-    ( 9,  "tasa_cambio",            "Tasa Cambio",                      "Unidad de Medida",            14),
-    (10,  "rnc_cliente",            "RNC Comprador",                    "Fecha Vencimiento Item",      18),
-    (11,  "cliente",                "Razon Social Comprador",           "Fecha de Elaboración",        30),
-    (12,  "contacto_comprador",     "Contacto del Comprador",           "Grados Alcohol",              20),
-    (13,  "correo_comprador",       "Correo del Comprador",             "Unidad de Referencia",        24),
-    (14,  "direccion_comprador",    "Direccion del Comprador",          "Cantidad de Referencia",      24),
-    (15,  "municipio_comprador",    "Municipio del Comprador",          "Tipo de Codigo 1",            20),
-    (16,  "provincia_comprador",    "Provincia del Comprador",          "Codigo Item 1",               20),
-    (17,  "fecha_entrega",          "Fecha de Entrega",                 "Tipo de Codigo 2",            18),
-    (18,  "contacto_entrega",       "Contacto de Entrega",              "Codigo Item 2",               20),
-    (19,  "direccion_entrega",      "Dirección de Entrega",             "Tipo de Codigo 3",            24),
-    (20,  "telefono_adicional",     "Telefono Adicional",               "Codigo Item 3",               18),
-    (21,  "fecha_orden_compra",     "Fecha de Orden Compra",            "Tipo de Codigo 4",            20),
-    (22,  "numero_orden_compra",    "Numero de Orden Compra",           "Codigo Item 4",               20),
-    (23,  "codigo_interno",         "Codigo Interno del Comprador",     "Tipo de Codigo 5",            24),
-    (24,  "responsable_pago",       "Responsable de Pago",              "Codigo Item 5",               20),
-    (25,  "info_adicional",         "Información Adicional Comprador",  None,                          24),
-    (26,  "ncf_modificado",         "NCF Modificado",                   None,                          22),
-    (27,  "rnc_otro",               "RNC Otro Contribuyente",           None,                          20),
-    (28,  "fecha_ncf_modificado",   "Fecha NCF Modificado",             None,                          20),
-    (29,  "cod_modificacion",       "Codigo de Modificación",           None,                          18),
-    (30,  "razon_modificacion",     "Razon de Modificación",            None,                          20),
-    (31,  "nota",                   "Nota",                             None,                          60),
-]
+# ════════════════════════════════════════════════════════════════════════════
+# CONVENCIÓN DE CLAVES PARA FILAS D (DETALLE)
+# ════════════════════════════════════════════════════════════════════════════
+# Cada plantilla tiene sus propios campos de detalle en posiciones distintas.
+# Para evitar desplazamientos usamos claves semánticamente exactas que
+# corresponden 1-a-1 con el campo real de la columna en esa plantilla.
+#
+# Claves compartidas entre las 3 plantillas (filas E y D):
+#   tipo_linea, ncf → siempre en cols 1 y 2
+#
+# Claves de detalle (fila D) — nombradas según el campo real del portal:
+#   d_nombre_item          → "Nombre Item"
+#   d_desc_item            → "Descripción Item"
+#   d_ind_bien_servicio    → "Indicador Bien o Servicio"     (siempre 2)
+#   d_ind_tasa_itbis       → "Indicador Tasa ITBIS"          (siempre 4)
+#   d_cantidad             → "Cantidad Item"                  (del PDF)
+#   d_precio_unitario      → "Precio Unitario Item"           (del PDF)
+#   d_unidad_medida        → "Unidad de Medida"               (del PDF, o None)
+# ════════════════════════════════════════════════════════════════════════════
 
-# ── Plantilla: NOTA DE DÉBITO (36 columnas, A-AJ) ─────────────────────────────
-# Idéntica a Nota de Crédito salvo que agrega 5 columnas de datos de pago
-# justo después de "Tipo de Pago": Fecha Expiración NCF (col 3),
-# Termino de Pago, Tipo Cuenta de Pago, Numero de Cuenta Pago, Banco de Pago.
-COLS_NOTA_DEBITO = [
-    ( 1,  "tipo_linea",             "Tipo de Linea",                    "Tipo de Linea",               14),
-    ( 2,  "ncf",                    "NCF",                              "NCF",                         22),
-    ( 3,  "fecha_expiracion_ncf",   "Fecha Expiración NCF",             "Nombre Item",                 22),
-    ( 4,  "fecha_documento",        "Fecha del Documento",              "Descripción Item",            24),
-    ( 5,  "numero_documento",       "Numero Factura Interna",           "Indicador Bien o Servicio",   22),
-    ( 6,  "ind_ingreso",            "Tipo de Ingresos",                 "Indicador Tasa ITBIS",        20),
-    ( 7,  "tipo_pago",              "Tipo de Pago",                     "Cantidad Item",               18),
-    ( 8,  "termino_pago",           "Termino de Pago",                  "Precio Unitario Item",        18),
-    ( 9,  "fecha_vencimiento",      "Fecha Limite Pago",                "Unidad de Medida",            20),
-    (10,  "tipo_cuenta_pago",       "Tipo Cuenta de Pago",              "Fecha Vencimiento Item",      18),
-    (11,  "numero_cuenta_pago",     "Numero de Cuenta Pago",            "Fecha de Elaboración",        20),
-    (12,  "banco_pago",             "Banco de Pago",                    "Grados Alcohol",              18),
-    (13,  "moneda",                 "Moneda",                           "Unidad de Referencia",        16),
-    (14,  "tasa_cambio",            "Tasa Cambio",                      "Cantidad de Referencia",      14),
-    (15,  "rnc_cliente",            "RNC Comprador",                    "Tipo de Codigo 1",            18),
-    (16,  "cliente",                "Razon Social Comprador",           "Codigo Item 1",               30),
-    (17,  "contacto_comprador",     "Contacto del Comprador",           "Tipo de Codigo 2",            20),
-    (18,  "correo_comprador",       "Correo del Comprador",             "Codigo Item 2",               24),
-    (19,  "direccion_comprador",    "Direccion del Comprador",          "Tipo de Codigo 3",            24),
-    (20,  "municipio_comprador",    "Municipio del Comprador",          "Codigo Item 3",               20),
-    (21,  "provincia_comprador",    "Provincia del Comprador",          "Tipo de Codigo 4",            20),
-    (22,  "fecha_entrega",          "Fecha de Entrega",                 "Codigo Item 4",               18),
-    (23,  "contacto_entrega",       "Contacto de Entrega",              "Tipo de Codigo 5",            20),
-    (24,  "direccion_entrega",      "Dirección de Entrega",             "Codigo Item 5",               24),
-    (25,  "telefono_adicional",     "Telefono Adicional",               None,                          18),
-    (26,  "fecha_orden_compra",     "Fecha de Orden Compra",            None,                          20),
-    (27,  "numero_orden_compra",    "Numero de Orden Compra",           None,                          20),
-    (28,  "codigo_interno",         "Codigo Interno del Comprador",     None,                          24),
-    (29,  "responsable_pago",       "Responsable de Pago",              None,                          20),
-    (30,  "info_adicional",         "Informacion Adicional Comprador",  None,                          24),
-    (31,  "ncf_modificado",         "NCF Modificado",                   None,                          22),
-    (32,  "rnc_otro",               "RNC Otro Contribuyente",           None,                          20),
-    (33,  "fecha_ncf_modificado",   "Fecha NCF Modificado",             None,                          20),
-    (34,  "cod_modificacion",       "Codigo de Modificación",           None,                          18),
-    (35,  "razon_modificacion",     "Razon de Modificación",            None,                          20),
-    (36,  "nota",                   "Nota",                             None,                          60),
+# ── Plantilla: NOTA DE CRÉDITO (31 columnas, A-AE) ───────────────────────────
+# Fila D: col3=Nombre Item, col4=Desc Item, col5=Ind Bien/Serv,
+#         col6=Ind Tasa ITBIS, col7=Cantidad, col8=Precio Unitario,
+#         col9=Unidad de Medida
+COLS_NOTA_CREDITO = [
+    ( 1,  "tipo_linea",          "Tipo de Linea",                    "Tipo de Linea",               14),
+    ( 2,  "ncf",                 "NCF",                              "NCF",                         22),
+    ( 3,  "fecha_documento",     "Fecha del Documento",              "Nombre Item",                 24),
+    ( 4,  "numero_documento",    "Número Factura Interna",           "Descripción Item",            22),
+    ( 5,  "ind_ingreso",         "Tipo de Ingresos",                 "Indicador Bien o Servicio",   20),
+    ( 6,  "tipo_pago",           "Tipo de Pago",                     "Indicador Tasa ITBIS",        18),
+    ( 7,  "fecha_vencimiento",   "Fecha Limite Pago",                "Cantidad Item",               20),
+    ( 8,  "moneda",              "Moneda",                           "Precio Unitario Item",        16),
+    ( 9,  "tasa_cambio",         "Tasa Cambio",                      "Unidad de Medida",            14),
+    (10,  "rnc_cliente",         "RNC Comprador",                    "Fecha Vencimiento Item",      18),
+    (11,  "cliente",             "Razon Social Comprador",           "Fecha de Elaboración",        30),
+    (12,  "contacto_comprador",  "Contacto del Comprador",           "Grados Alcohol",              20),
+    (13,  "correo_comprador",    "Correo del Comprador",             "Unidad de Referencia",        24),
+    (14,  "direccion_comprador", "Direccion del Comprador",          "Cantidad de Referencia",      24),
+    (15,  "municipio_comprador", "Municipio del Comprador",          "Tipo de Codigo 1",            20),
+    (16,  "provincia_comprador", "Provincia del Comprador",          "Codigo Item 1",               20),
+    (17,  "fecha_entrega",       "Fecha de Entrega",                 "Tipo de Codigo 2",            18),
+    (18,  "contacto_entrega",    "Contacto de Entrega",              "Codigo Item 2",               20),
+    (19,  "direccion_entrega",   "Dirección de Entrega",             "Tipo de Codigo 3",            24),
+    (20,  "telefono_adicional",  "Telefono Adicional",               "Codigo Item 3",               18),
+    (21,  "fecha_orden_compra",  "Fecha de Orden Compra",            "Tipo de Codigo 4",            20),
+    (22,  "numero_orden_compra", "Numero de Orden Compra",           "Codigo Item 4",               20),
+    (23,  "codigo_interno",      "Codigo Interno del Comprador",     "Tipo de Codigo 5",            24),
+    (24,  "responsable_pago",    "Responsable de Pago",              "Codigo Item 5",               20),
+    (25,  "info_adicional",      "Información Adicional Comprador",  None,                          24),
+    (26,  "ncf_modificado",      "NCF Modificado",                   None,                          22),
+    (27,  "rnc_otro",            "RNC Otro Contribuyente",           None,                          20),
+    (28,  "fecha_ncf_modificado","Fecha NCF Modificado",             None,                          20),
+    (29,  "cod_modificacion",    "Codigo de Modificación",           None,                          18),
+    (30,  "razon_modificacion",  "Razon de Modificación",            None,                          20),
+    (31,  "nota",                "Nota",                             None,                          60),
 ]
+# Mapeo D para Nota de Crédito: clave_interna → clave_detalle
+# col3=fecha_documento→d_nombre_item, col4=numero_documento→d_desc_item,
+# col5=ind_ingreso→d_ind_bien_servicio, col6=tipo_pago→d_ind_tasa_itbis,
+# col7=fecha_vencimiento→d_cantidad, col8=moneda→d_precio_unitario,
+# col9=tasa_cambio→d_unidad_medida
+D_MAP_NOTA_CREDITO = {
+    "fecha_documento":  "d_nombre_item",
+    "numero_documento": "d_desc_item",
+    "ind_ingreso":      "d_ind_bien_servicio",
+    "tipo_pago":        "d_ind_tasa_itbis",
+    "fecha_vencimiento":"d_cantidad",
+    "moneda":           "d_precio_unitario",
+    "tasa_cambio":      "d_unidad_medida",
+}
+
+# ── Plantilla: NOTA DE DÉBITO (36 columnas, A-AJ) ────────────────────────────
+# Fila D: col3=Nombre Item, col4=Desc Item, col5=Ind Bien/Serv,
+#         col6=Ind Tasa ITBIS, col7=Cantidad, col8=Precio Unitario,
+#         col9=Unidad de Medida
+COLS_NOTA_DEBITO = [
+    ( 1,  "tipo_linea",          "Tipo de Linea",                    "Tipo de Linea",               14),
+    ( 2,  "ncf",                 "NCF",                              "NCF",                         22),
+    ( 3,  "fecha_expiracion_ncf","Fecha Expiración NCF",             "Nombre Item",                 22),
+    ( 4,  "fecha_documento",     "Fecha del Documento",              "Descripción Item",            24),
+    ( 5,  "numero_documento",    "Numero Factura Interna",           "Indicador Bien o Servicio",   22),
+    ( 6,  "ind_ingreso",         "Tipo de Ingresos",                 "Indicador Tasa ITBIS",        20),
+    ( 7,  "tipo_pago",           "Tipo de Pago",                     "Cantidad Item",               18),
+    ( 8,  "termino_pago",        "Termino de Pago",                  "Precio Unitario Item",        18),
+    ( 9,  "fecha_vencimiento",   "Fecha Limite Pago",                "Unidad de Medida",            20),
+    (10,  "tipo_cuenta_pago",    "Tipo Cuenta de Pago",              "Fecha Vencimiento Item",      18),
+    (11,  "numero_cuenta_pago",  "Numero de Cuenta Pago",            "Fecha de Elaboración",        20),
+    (12,  "banco_pago",          "Banco de Pago",                    "Grados Alcohol",              18),
+    (13,  "moneda",              "Moneda",                           "Unidad de Referencia",        16),
+    (14,  "tasa_cambio",         "Tasa Cambio",                      "Cantidad de Referencia",      14),
+    (15,  "rnc_cliente",         "RNC Comprador",                    "Tipo de Codigo 1",            18),
+    (16,  "cliente",             "Razon Social Comprador",           "Codigo Item 1",               30),
+    (17,  "contacto_comprador",  "Contacto del Comprador",           "Tipo de Codigo 2",            20),
+    (18,  "correo_comprador",    "Correo del Comprador",             "Codigo Item 2",               24),
+    (19,  "direccion_comprador", "Direccion del Comprador",          "Tipo de Codigo 3",            24),
+    (20,  "municipio_comprador", "Municipio del Comprador",          "Codigo Item 3",               20),
+    (21,  "provincia_comprador", "Provincia del Comprador",          "Tipo de Codigo 4",            20),
+    (22,  "fecha_entrega",       "Fecha de Entrega",                 "Codigo Item 4",               18),
+    (23,  "contacto_entrega",    "Contacto de Entrega",              "Tipo de Codigo 5",            20),
+    (24,  "direccion_entrega",   "Dirección de Entrega",             "Codigo Item 5",               24),
+    (25,  "telefono_adicional",  "Telefono Adicional",               None,                          18),
+    (26,  "fecha_orden_compra",  "Fecha de Orden Compra",            None,                          20),
+    (27,  "numero_orden_compra", "Numero de Orden Compra",           None,                          20),
+    (28,  "codigo_interno",      "Codigo Interno del Comprador",     None,                          24),
+    (29,  "responsable_pago",    "Responsable de Pago",              None,                          20),
+    (30,  "info_adicional",      "Informacion Adicional Comprador",  None,                          24),
+    (31,  "ncf_modificado",      "NCF Modificado",                   None,                          22),
+    (32,  "rnc_otro",            "RNC Otro Contribuyente",           None,                          20),
+    (33,  "fecha_ncf_modificado","Fecha NCF Modificado",             None,                          20),
+    (34,  "cod_modificacion",    "Codigo de Modificación",           None,                          18),
+    (35,  "razon_modificacion",  "Razon de Modificación",            None,                          20),
+    (36,  "nota",                "Nota",                             None,                          60),
+]
+# Mapeo D para Nota de Débito:
+# col3=fecha_expiracion_ncf→d_nombre_item, col4=fecha_documento→d_desc_item,
+# col5=numero_documento→d_ind_bien_servicio, col6=ind_ingreso→d_ind_tasa_itbis,
+# col7=tipo_pago→d_cantidad, col8=termino_pago→d_precio_unitario,
+# col9=fecha_vencimiento→d_unidad_medida
+D_MAP_NOTA_DEBITO = {
+    "fecha_expiracion_ncf": "d_nombre_item",
+    "fecha_documento":      "d_desc_item",
+    "numero_documento":     "d_ind_bien_servicio",
+    "ind_ingreso":          "d_ind_tasa_itbis",
+    "tipo_pago":            "d_cantidad",
+    "termino_pago":         "d_precio_unitario",
+    "fecha_vencimiento":    "d_unidad_medida",
+}
 
 # ── Plantilla: FACTURA (68 columnas, A-BP) ────────────────────────────────────
-# La más completa: agrega descuentos globales, indicador norma 1007,
-# retenciones de ITBIS/ISR a nivel de ítem, y el bloque completo de
-# datos de embarque/transporte (peso, bultos, transportista, ruta, etc.).
+# Fila D: col3=Nombre Item, col4=Desc Item, col5=Ind Bien/Serv,
+#         col6=Ind Tasa ITBIS, col7=Cantidad, col8=Precio Unitario,
+#         col9=Unidad de Medida
 COLS_FACTURA = [
-    ( 1,  "tipo_linea",             "Tipo de Linea",                       "Tipo de Linea",                   14),
-    ( 2,  "ncf",                    "NCF",                                 "NCF",                             22),
-    ( 3,  "fecha_expiracion_ncf",   "Fecha Expiracion NCF",                "Nombre Item",                     22),
-    ( 4,  "fecha_documento",        "Fecha del Documento",                 "Descripción Item",                24),
-    ( 5,  "numero_documento",       "Numero Factura Interna",              "Indicador Bien o Servicio",       22),
-    ( 6,  "ind_ingreso",            "Tipo de Ingresos",                    "Indicador Tasa ITBIS",            20),
-    ( 7,  "tipo_pago",              "Tipo de Pago",                        "Cantidad Item",                   18),
-    ( 8,  "termino_pago",           "Termino de Pago",                     "Precio Unitario Item",            18),
-    ( 9,  "fecha_vencimiento",      "Fecha Limite Pago",                   "Unidad de Medida",                20),
-    (10,  "tipo_cuenta_pago",       "Tipo Cuenta de Pago",                 "Indicador Retencion o Percepcion",20),
-    (11,  "numero_cuenta_pago",     "Numero de Cuenta Pago",               "Monto ITBIS Retenido",            20),
-    (12,  "banco_pago",             "Banco de Pago",                       "Monto ISR Retenido",              18),
-    (13,  "moneda",                 "Moneda",                              "Fecha Vencimiento Item",          16),
-    (14,  "tasa_cambio",            "Tasa Cambio",                         "Fecha de Elaboración",            14),
-    (15,  "monto_descuento",        "Monto Descuento",                     "Grados Alcohol",                  18),
-    (16,  "valor_descuento",        "Valor Descuento",                     "Unidad de Referencia",            18),
-    (17,  "tipo_valor",             "Tipo Valor",                          "Cantidad de Referencia",          16),
-    (18,  "desc_descuento",         "Descripcion Descuento",               "Tipo de Codigo 1",                22),
-    (19,  "ind_norma_1007",         "Indicador Norma 1007",                "Codigo Item 1",                   20),
-    (20,  "ind_facturacion_desc",   "Indicador Facturacion Descuento",     "Tipo de Codigo 2",                24),
-    (21,  "rnc_cliente",            "RNC Comprador",                       "Codigo Item 2",                   18),
-    (22,  "cliente",                "Razon Social Comprador",              "Tipo de Codigo 3",                30),
-    (23,  "contacto_comprador",     "Contacto del Comprador",              "Codigo Item 3",                   20),
-    (24,  "correo_comprador",       "Correo del Comprador",                "Tipo de Codigo 4",                24),
-    (25,  "direccion_comprador",    "Direccion del Comprador",             "Codigo Item 4",                   24),
-    (26,  "municipio_comprador",    "Municipio del Comprador",             "Tipo de Codigo 5",                20),
-    (27,  "provincia_comprador",    "Provincia del Comprador",             "Codigo Item 5",                   20),
-    (28,  "fecha_entrega",          "Fecha de Entrega",                    "Tipo SubDescuento",               18),
-    (29,  "contacto_entrega",       "Contacto de Entrega",                 "SubDescuento Porcentaje",         20),
-    (30,  "direccion_entrega",      "Dirección de Entrega",                "Monto SubDescuento",              24),
-    (31,  "telefono_adicional",     "Telefono Adicional",                  "Tipo SubRecargo",                 18),
-    (32,  "fecha_orden_compra",     "Fecha de Orden Compra",               "SubRecargo Porcentaje",           20),
-    (33,  "numero_orden_compra",    "Numero de Orden Compra",              "Monto SubRecargo",                20),
-    (34,  "codigo_interno",         "Codigo Interno del Comprador",        None,                              24),
-    (35,  "responsable_pago",       "Responsable de Pago",                 None,                              20),
-    (36,  "info_adicional",         "Informacion Adicional Comprador",     None,                              24),
-    (37,  "ncf_modificado",         "NCF Modificado",                      None,                              22),
-    (38,  "rnc_otro",               "RNC Otro Contribuyente",              None,                              20),
-    (39,  "fecha_ncf_modificado",   "Fecha NCF Modificado",                None,                              20),
-    (40,  "cod_modificacion",       "Codigo de Modificación",              None,                              18),
-    (41,  "fecha_embarque",         "Fecha de Embarque",                   None,                              18),
-    (42,  "numero_embarque",        "Numero de Embarque",                  None,                              20),
-    (43,  "numero_contenedor",      "Numero de Contenedor",                None,                              20),
-    (44,  "numero_referencia",      "Numero de Referencia",                None,                              20),
-    (45,  "puerto_embarque",        "Nombre de Puerto de Embarque",        None,                              24),
-    (46,  "peso_bruto",             "Peso Bruto",                          None,                              14),
-    (47,  "peso_neto",              "Peso Neto",                           None,                              14),
-    (48,  "unidad_peso_bruto",      "Unidad Peso Bruto",                   None,                              16),
-    (49,  "unidad_peso_neto",       "Unidad Peso Neto",                    None,                              16),
-    (50,  "cantidad_bulto",         "Cantidad Bulto",                      None,                              16),
-    (51,  "unidad_bulto",           "Unidad Bulto",                        None,                              14),
-    (52,  "volumen_bulto",          "Volumen Bulto",                       None,                              16),
-    (53,  "unidad_volumen",         "Unidad Volumen",                      None,                              16),
-    (54,  "via_transporte",         "Via de Transporte",                   None,                              18),
-    (55,  "pais_origen",            "Pais de Origen",                      None,                              16),
-    (56,  "direccion_destino",      "Direccion Destino",                   None,                              22),
-    (57,  "pais_destino",           "Pais Destino",                        None,                              16),
-    (58,  "rnc_transportista",      "RNC Identificacion Compania Transportista", None,                        24),
-    (59,  "nombre_transportista",   "Nombre Compania Transportista",       None,                              24),
-    (60,  "numero_viaje",           "Numero Viaje",                        None,                              16),
-    (61,  "conductor",              "Conductor",                           None,                              18),
-    (62,  "documento_transporte",   "Documento de Transporte",             None,                              22),
-    (63,  "ficha",                  "Ficha",                               None,                              14),
-    (64,  "placa",                  "Placa",                               None,                              14),
-    (65,  "ruta_transporte",        "Ruta de Transporte",                  None,                              18),
-    (66,  "zona_transporte",        "Zona de Transporte",                  None,                              18),
-    (67,  "numero_albaran",         "NumeroAlbaran",                       None,                              18),
-    (68,  "nota",                   "Nota",                                None,                              60),
+    ( 1,  "tipo_linea",          "Tipo de Linea",                       "Tipo de Linea",                   14),
+    ( 2,  "ncf",                 "NCF",                                 "NCF",                             22),
+    ( 3,  "fecha_expiracion_ncf","Fecha Expiracion NCF",                "Nombre Item",                     22),
+    ( 4,  "fecha_documento",     "Fecha del Documento",                 "Descripción Item",                24),
+    ( 5,  "numero_documento",    "Numero Factura Interna",              "Indicador Bien o Servicio",       22),
+    ( 6,  "ind_ingreso",         "Tipo de Ingresos",                    "Indicador Tasa ITBIS",            20),
+    ( 7,  "tipo_pago",           "Tipo de Pago",                        "Cantidad Item",                   18),
+    ( 8,  "termino_pago",        "Termino de Pago",                     "Precio Unitario Item",            18),
+    ( 9,  "fecha_vencimiento",   "Fecha Limite Pago",                   "Unidad de Medida",                20),
+    (10,  "tipo_cuenta_pago",    "Tipo Cuenta de Pago",                 "Indicador Retencion o Percepcion",20),
+    (11,  "numero_cuenta_pago",  "Numero de Cuenta Pago",               "Monto ITBIS Retenido",            20),
+    (12,  "banco_pago",          "Banco de Pago",                       "Monto ISR Retenido",              18),
+    (13,  "moneda",              "Moneda",                              "Fecha Vencimiento Item",          16),
+    (14,  "tasa_cambio",         "Tasa Cambio",                         "Fecha de Elaboración",            14),
+    (15,  "monto_descuento",     "Monto Descuento",                     "Grados Alcohol",                  18),
+    (16,  "valor_descuento",     "Valor Descuento",                     "Unidad de Referencia",            18),
+    (17,  "tipo_valor",          "Tipo Valor",                          "Cantidad de Referencia",          16),
+    (18,  "desc_descuento",      "Descripcion Descuento",               "Tipo de Codigo 1",                22),
+    (19,  "ind_norma_1007",      "Indicador Norma 1007",                "Codigo Item 1",                   20),
+    (20,  "ind_facturacion_desc","Indicador Facturacion Descuento",     "Tipo de Codigo 2",                24),
+    (21,  "rnc_cliente",         "RNC Comprador",                       "Codigo Item 2",                   18),
+    (22,  "cliente",             "Razon Social Comprador",              "Tipo de Codigo 3",                30),
+    (23,  "contacto_comprador",  "Contacto del Comprador",              "Codigo Item 3",                   20),
+    (24,  "correo_comprador",    "Correo del Comprador",                "Tipo de Codigo 4",                24),
+    (25,  "direccion_comprador", "Direccion del Comprador",             "Codigo Item 4",                   24),
+    (26,  "municipio_comprador", "Municipio del Comprador",             "Tipo de Codigo 5",                20),
+    (27,  "provincia_comprador", "Provincia del Comprador",             "Codigo Item 5",                   20),
+    (28,  "fecha_entrega",       "Fecha de Entrega",                    "Tipo SubDescuento",               18),
+    (29,  "contacto_entrega",    "Contacto de Entrega",                 "SubDescuento Porcentaje",         20),
+    (30,  "direccion_entrega",   "Dirección de Entrega",                "Monto SubDescuento",              24),
+    (31,  "telefono_adicional",  "Telefono Adicional",                  "Tipo SubRecargo",                 18),
+    (32,  "fecha_orden_compra",  "Fecha de Orden Compra",               "SubRecargo Porcentaje",           20),
+    (33,  "numero_orden_compra", "Numero de Orden Compra",              "Monto SubRecargo",                20),
+    (34,  "codigo_interno",      "Codigo Interno del Comprador",        None,                              24),
+    (35,  "responsable_pago",    "Responsable de Pago",                 None,                              20),
+    (36,  "info_adicional",      "Informacion Adicional Comprador",     None,                              24),
+    (37,  "ncf_modificado",      "NCF Modificado",                      None,                              22),
+    (38,  "rnc_otro",            "RNC Otro Contribuyente",              None,                              20),
+    (39,  "fecha_ncf_modificado","Fecha NCF Modificado",                None,                              20),
+    (40,  "cod_modificacion",    "Codigo de Modificación",              None,                              18),
+    (41,  "fecha_embarque",      "Fecha de Embarque",                   None,                              18),
+    (42,  "numero_embarque",     "Numero de Embarque",                  None,                              20),
+    (43,  "numero_contenedor",   "Numero de Contenedor",                None,                              20),
+    (44,  "numero_referencia",   "Numero de Referencia",                None,                              20),
+    (45,  "puerto_embarque",     "Nombre de Puerto de Embarque",        None,                              24),
+    (46,  "peso_bruto",          "Peso Bruto",                          None,                              14),
+    (47,  "peso_neto",           "Peso Neto",                           None,                              14),
+    (48,  "unidad_peso_bruto",   "Unidad Peso Bruto",                   None,                              16),
+    (49,  "unidad_peso_neto",    "Unidad Peso Neto",                    None,                              16),
+    (50,  "cantidad_bulto",      "Cantidad Bulto",                      None,                              16),
+    (51,  "unidad_bulto",        "Unidad Bulto",                        None,                              14),
+    (52,  "volumen_bulto",       "Volumen Bulto",                       None,                              16),
+    (53,  "unidad_volumen",      "Unidad Volumen",                      None,                              16),
+    (54,  "via_transporte",      "Via de Transporte",                   None,                              18),
+    (55,  "pais_origen",         "Pais de Origen",                      None,                              16),
+    (56,  "direccion_destino",   "Direccion Destino",                   None,                              22),
+    (57,  "pais_destino",        "Pais Destino",                        None,                              16),
+    (58,  "rnc_transportista",   "RNC Identificacion Compania Transportista", None,                        24),
+    (59,  "nombre_transportista","Nombre Compania Transportista",       None,                              24),
+    (60,  "numero_viaje",        "Numero Viaje",                        None,                              16),
+    (61,  "conductor",           "Conductor",                           None,                              18),
+    (62,  "documento_transporte","Documento de Transporte",             None,                              22),
+    (63,  "ficha",               "Ficha",                               None,                              14),
+    (64,  "placa",               "Placa",                               None,                              14),
+    (65,  "ruta_transporte",     "Ruta de Transporte",                  None,                              18),
+    (66,  "zona_transporte",     "Zona de Transporte",                  None,                              18),
+    (67,  "numero_albaran",      "NumeroAlbaran",                       None,                              18),
+    (68,  "nota",                "Nota",                                None,                              60),
 ]
+# Mapeo D para Factura — idéntico al de Nota de Débito en las primeras 9 cols:
+# col3=fecha_expiracion_ncf→d_nombre_item, col4=fecha_documento→d_desc_item,
+# col5=numero_documento→d_ind_bien_servicio, col6=ind_ingreso→d_ind_tasa_itbis,
+# col7=tipo_pago→d_cantidad, col8=termino_pago→d_precio_unitario,
+# col9=fecha_vencimiento→d_unidad_medida
+D_MAP_FACTURA = {
+    "fecha_expiracion_ncf": "d_nombre_item",
+    "fecha_documento":      "d_desc_item",
+    "numero_documento":     "d_ind_bien_servicio",
+    "ind_ingreso":          "d_ind_tasa_itbis",
+    "tipo_pago":            "d_cantidad",
+    "termino_pago":         "d_precio_unitario",
+    "fecha_vencimiento":    "d_unidad_medida",
+}
 
 
 # ── Registro de plantillas ────────────────────────────────────────────────────
+# Cada entrada: (columnas, mapeo_D)
+# mapeo_D: {clave_interna_E → clave_semantica_D}
+# La clave semántica D se resuelve en _construir_filas a su valor correcto.
 PLANTILLAS = {
-    "nota_credito": COLS_NOTA_CREDITO,
-    "nota_debito":  COLS_NOTA_DEBITO,
-    "factura":      COLS_FACTURA,
+    "nota_credito": (COLS_NOTA_CREDITO, D_MAP_NOTA_CREDITO),
+    "nota_debito":  (COLS_NOTA_DEBITO,  D_MAP_NOTA_DEBITO),
+    "factura":      (COLS_FACTURA,      D_MAP_FACTURA),
 }
 
-# Tipo por defecto si no se especifica (compatibilidad con código antiguo
-# que llamaba a generar_excel sin el parámetro tipo_documento)
 TIPO_POR_DEFECTO = "nota_credito"
 
 
 def _resolver_plantilla(tipo_documento: str | None):
-    """Devuelve (cols, claves) para el tipo de documento dado.
+    """Devuelve (cols, claves, d_map) para el tipo de documento dado.
     Si el tipo no se reconoce, cae a la plantilla por defecto."""
     tipo = tipo_documento if tipo_documento in PLANTILLAS else TIPO_POR_DEFECTO
-    cols = PLANTILLAS[tipo]
+    cols, d_map = PLANTILLAS[tipo]
     claves = [c[1] for c in cols]
-    return cols, claves
+    return cols, claves, d_map
 
 
 # ── Lectura de duplicados existentes ─────────────────────────────────────────
@@ -244,8 +310,8 @@ def obtener_documentos_existentes(ruta_excel: str) -> set:
     # Detectar qué plantilla tiene el Excel existente comparando el
     # número de columnas con encabezado en la fila 1.
     ultima_col = hoja.max_column
-    cols, claves = _resolver_plantilla(None)
-    for nombre_tipo, plantilla in PLANTILLAS.items():
+    cols, claves, _ = _resolver_plantilla(None)
+    for nombre_tipo, (plantilla, _dmap) in PLANTILLAS.items():
         if len(plantilla) == ultima_col:
             cols, claves = plantilla, [c[1] for c in plantilla]
             break
@@ -267,47 +333,82 @@ def obtener_documentos_existentes(ruta_excel: str) -> set:
 
 
 # ── Construcción de filas ─────────────────────────────────────────────────────
-def _construir_filas(documentos: list, claves: list) -> list:
+def _construir_filas(documentos: list, claves: list, d_map: dict) -> list:
+    """
+    Construye las filas E y D para cada documento.
+
+    d_map traduce claves internas (compartidas con la fila E) a claves
+    semánticas de detalle (d_nombre_item, d_precio_unitario, etc.),
+    que luego se resuelven a sus valores reales del PDF.
+
+    Valores fijos por regla de negocio del portal EGEHID:
+      - Fila E: ind_ingreso=1, tipo_pago=2, cod_modificacion=3
+      - Fila D: d_ind_bien_servicio=2, d_ind_tasa_itbis=4, termino_pago=0
+    Cualquier otro valor proviene exclusivamente del PDF.
+    """
+    # Invertir d_map para poder asignar: clave_interna ← valor_semántico
+    inv_map = {v: k for k, v in d_map.items()}
+
     filas = []
     for doc in documentos:
         enc = doc["encabezado"]
         det = doc["detalle"]
 
-        # ── Fila E (encabezado) — campos comunes a las 3 plantillas ─────────
+        # ── Fila E ──────────────────────────────────────────────────────────
         e = {k: None for k in claves}
-        e["tipo_linea"]       = "E"
-        e["ncf"]              = enc.get("ncf")
-        e["fecha_documento"]  = enc.get("fecha_documento")
-        e["numero_documento"] = enc.get("numero_documento")
-        e["ind_ingreso"]      = 1
-        e["tipo_pago"]        = 2
-        e["fecha_vencimiento"]= enc.get("fecha_vencimiento")
-        e["moneda"]           = enc.get("moneda")
-        e["tasa_cambio"]      = None
-        e["rnc_cliente"]      = enc.get("rnc_cliente")
-        e["cliente"]          = enc.get("cliente")
-        e["ncf_modificado"]   = enc.get("ncf_modificado")
-        e["rnc_otro"]         = None
+        e["tipo_linea"]           = "E"
+        e["ncf"]                  = enc.get("ncf")
+        e["fecha_documento"]      = enc.get("fecha_documento")
+        e["numero_documento"]     = enc.get("numero_documento")
+        e["ind_ingreso"]          = 1      # Tipo de Ingresos — regla de negocio
+        e["tipo_pago"]            = 2      # Tipo de Pago — regla de negocio
+        e["fecha_vencimiento"]    = enc.get("fecha_vencimiento")
+        e["moneda"]               = enc.get("moneda")
+        e["tasa_cambio"]          = None
+        e["rnc_cliente"]          = enc.get("rnc_cliente")
+        e["cliente"]              = enc.get("cliente")
+        e["ncf_modificado"]       = enc.get("ncf_modificado")
+        e["rnc_otro"]             = None
         e["fecha_ncf_modificado"] = enc.get("fecha_ncf_modificado")
-        e["cod_modificacion"] = 3
-        e["nota"]             = enc.get("observaciones")
+        e["cod_modificacion"]     = 3      # Código de Modificación — regla de negocio
+        e["nota"]                 = enc.get("observaciones")
+        # Campos exclusivos de ND y Factura (None en NC por no existir la clave)
+        if "termino_pago" in e:
+            e["termino_pago"] = 0          # Término de Pago — regla de negocio
         if "razon_modificacion" in e:
             e["razon_modificacion"] = None
-        e["_tipo"]             = "E"
+        e["_tipo"] = "E"
         filas.append(e)
 
-        # ── Filas D (detalle) — campos comunes a las 3 plantillas ───────────
+        # ── Filas D ──────────────────────────────────────────────────────────
         for linea in det:
             d = {k: None for k in claves}
-            d["tipo_linea"]        = "D"
-            d["ncf"]               = enc.get("ncf")
-            d["fecha_documento"]   = linea.get("descripcion")   # Nombre Item
-            d["numero_documento"]  = None                        # Descripción Item (vacío)
-            d["ind_ingreso"]       = 2                           # Indicador Bien o Servicio
-            d["tipo_pago"]         = 4                           # Indicador Tasa ITBIS
-            d["fecha_vencimiento"] = 1                           # Cantidad Item
-            d["moneda"]            = linea.get("monto")          # Precio Unitario Item
-            d["_tipo"]             = "D"
+            d["tipo_linea"] = "D"
+            d["ncf"]        = enc.get("ncf")
+
+            # Valores semánticos del detalle → extraídos del PDF o reglas fijas
+            semanticos = {
+                "d_nombre_item":       linea.get("nombre"),
+                "d_desc_item":         linea.get("descripcion"),  # None si no hay
+                "d_ind_bien_servicio": 2,                         # regla de negocio
+                "d_ind_tasa_itbis":    4,                         # regla de negocio
+                "d_cantidad":          linea.get("cantidad"),     # del PDF (o 1.0)
+                "d_precio_unitario":   linea.get("monto"),        # del PDF
+                "d_unidad_medida":     linea.get("unidad_medida"),# del PDF (o None)
+            }
+
+            # Asignar cada valor semántico a la clave interna correcta de esta plantilla
+            for sem_key, valor in semanticos.items():
+                clave_interna = inv_map.get(sem_key)
+                if clave_interna and clave_interna in d:
+                    d[clave_interna] = valor
+
+            # termino_pago en fila E = 0 (regla de negocio).
+            # En fila D, esa misma columna contiene "Precio Unitario Item"
+            # (ya fue asignada arriba vía d_precio_unitario → inv_map),
+            # así que NO se toca aquí para no sobreescribir el precio.
+
+            d["_tipo"] = "D"
             filas.append(d)
 
     return filas
@@ -345,7 +446,7 @@ def _ultima_fila_con_datos(hoja) -> int:
     return ultima
 
 
-def _escribir_hoja(wb: Workbook, filas: list, cols, hoja_existente: bool = False):
+def _escribir_hoja(wb: Workbook, filas: list, cols: list, hoja_existente: bool = False):
     if NOMBRE_HOJA in wb.sheetnames:
         hoja = wb[NOMBRE_HOJA]
     else:
@@ -438,7 +539,7 @@ def generar_excel(documentos: list, ruta_salida: str, tipo_documento: str | None
     if tipo_documento is None and documentos:
         tipo_documento = documentos[0]["encabezado"].get("tipo_documento")
 
-    cols, claves = _resolver_plantilla(tipo_documento)
+    cols, claves, d_map = _resolver_plantilla(tipo_documento)
 
     ruta = Path(ruta_salida)
     hoja_existente = False
@@ -463,7 +564,7 @@ def generar_excel(documentos: list, ruta_salida: str, tipo_documento: str | None
                     fecha_documento=enc.get("fecha_documento"),
                 )
 
-    filas = _construir_filas(documentos, claves)
+    filas = _construir_filas(documentos, claves, d_map)
     _escribir_hoja(wb, filas, cols, hoja_existente=hoja_existente)
     ruta.parent.mkdir(parents=True, exist_ok=True)
     wb.save(str(ruta))
