@@ -386,6 +386,15 @@ def _construir_filas(documentos: list, claves: list, d_map: dict) -> list:
             d["tipo_linea"] = "D"
             d["ncf"]        = enc.get("ncf")
 
+            # El PDF trae el monto TOTAL de la línea; el portal espera el
+            # precio UNITARIO. Se deriva dividiendo entre la cantidad
+            # (para cantidad = 1 ó ausente el valor no cambia).
+            monto    = linea.get("monto")
+            cantidad = linea.get("cantidad") or 1.0
+            precio_unitario = (
+                monto / cantidad if (monto is not None and cantidad) else monto
+            )
+
             # Valores semánticos del detalle → extraídos del PDF o reglas fijas
             semanticos = {
                 "d_nombre_item":       linea.get("nombre"),
@@ -393,7 +402,7 @@ def _construir_filas(documentos: list, claves: list, d_map: dict) -> list:
                 "d_ind_bien_servicio": 2,                         # regla de negocio
                 "d_ind_tasa_itbis":    4,                         # regla de negocio
                 "d_cantidad":          linea.get("cantidad"),     # del PDF (o 1.0)
-                "d_precio_unitario":   linea.get("monto"),        # del PDF
+                "d_precio_unitario":   precio_unitario,           # monto / cantidad
                 "d_unidad_medida":     linea.get("unidad_medida"),# del PDF (o None)
             }
 
@@ -459,8 +468,12 @@ def _escribir_hoja(wb: Workbook, filas: list, cols: list, hoja_existente: bool =
     alin_izq  = Alignment(vertical="center",  wrap_text=False)
     alin_nota = Alignment(vertical="top",     wrap_text=False)
 
+    # Calcular la fila de inicio UNA sola vez y llevar un contador; recalcular
+    # la última fila en cada iteración era O(n²) sobre la hoja completa.
+    num_fila = _ultima_fila_con_datos(hoja)
+
     for fila_dict in filas:
-        num_fila = _ultima_fila_con_datos(hoja) + 1
+        num_fila += 1
         tipo     = fila_dict.get("_tipo", "E")
 
         for col_num, clave, *_ in cols:

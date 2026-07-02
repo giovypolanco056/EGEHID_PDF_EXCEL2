@@ -93,13 +93,13 @@ def _convertir_fecha(valor: Optional[str]) -> Optional[datetime]:
     if not valor:
         return None
     valor = valor.strip()
+    # %d y %m ya aceptan valores con o sin cero inicial ("2.6.2026" y
+    # "02.06.2026"), así que no hacen falta las directivas %-d/%-m (que
+    # además son inválidas en Windows y lanzarían ValueError).
     for formato in (
         "%d.%m.%Y",
         "%d/%m/%Y",
         "%d-%m-%Y",
-        "%-d.%-m.%Y",   # sin cero: 2.6.2026
-        "%-d/%-m/%Y",   # sin cero: 2/6/2026
-        "%-d-%-m-%Y",   # sin cero: 2-6-2026
     ):
         try:
             return datetime.strptime(valor, formato)

@@ -11,8 +11,8 @@ en generador_excel.py → PLANTILLAS = {"nota_credito", "nota_debito", "factura"
 ya que ese valor es el que se pasa como `tipo_documento` al generar el Excel.
 """
 
-from dataclasses import dataclass, field
-from typing import Callable, Optional
+from dataclasses import dataclass
+from typing import Optional
 
 
 @dataclass
@@ -24,6 +24,7 @@ class DocumentType:
     excel_filename: str            # Nombre base del Excel de salida
     sheet_name: str = "Facturacion"
     color: str = "#2563EB"         # Color de acento en la UI
+    reservado: bool = False        # True = espacio reservado, aún sin implementar
 
 
 # ── Registro de tipos ─────────────────────────────────────────────────────────
@@ -54,29 +55,36 @@ DOCUMENT_TYPES: dict[str, DocumentType] = {
         excel_filename="Notas_Debito",
         color="#D97706",
     ),
+    # ── Espacios reservados para futuros tipos de documento ───────────────────
+    # Aparecen en la UI pero aún no tienen plantilla ni extractor propio.
+    # Para activarlos: crear el procesador, la plantilla en generador_excel.py
+    # y poner reservado=False.
     "tipo4": DocumentType(
         id="tipo4",
         label="Tipo 4",
         icon="📑",
-        description="Documentos tipo 4",
+        description="Reservado — próximamente",
         excel_filename="Tipo4",
         color="#DC2626",
+        reservado=True,
     ),
     "tipo5": DocumentType(
         id="tipo5",
         label="Tipo 5",
         icon="🗂️",
-        description="Documentos tipo 5",
+        description="Reservado — próximamente",
         excel_filename="Tipo5",
         color="#7C3AED",
+        reservado=True,
     ),
     "tipo6": DocumentType(
         id="tipo6",
         label="Tipo 6",
         icon="📂",
-        description="Documentos tipo 6",
+        description="Reservado — próximamente",
         excel_filename="Tipo6",
         color="#0891B2",
+        reservado=True,
     ),
 }
 

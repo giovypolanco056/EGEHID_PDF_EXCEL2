@@ -12,25 +12,26 @@ from processors.nota_credito import (
     FacturaProcessor,
     NotaCreditoProcessor,
     NotaDebitoProcessor,
-    Tipo3Processor,
-    Tipo4Processor,
-    Tipo5Processor,
-    Tipo6Processor,
 )
+from templates.registry import get_type
 
 _MAP: dict[str, type[BaseProcessor]] = {
     "factura":      FacturaProcessor,
     "nota_credito": NotaCreditoProcessor,
     "nota_debito":  NotaDebitoProcessor,
-    "tipo3":        Tipo3Processor,
-    "tipo4":        Tipo4Processor,
-    "tipo5":        Tipo5Processor,
-    "tipo6":        Tipo6Processor,
 }
 
 
 def get_processor(type_id: str) -> BaseProcessor:
     cls = _MAP.get(type_id)
     if cls is None:
+        # Tipos reservados (aún sin implementar): mensaje claro para el usuario
+        # en vez de generar silenciosamente un Excel con la plantilla equivocada.
+        doc_type = get_type(type_id)
+        if doc_type is not None and doc_type.reservado:
+            raise ValueError(
+                f"El tipo «{doc_type.label}» todavía no está implementado. "
+                f"Selecciona Factura, Nota de Crédito o Nota de Débito."
+            )
         raise ValueError(f"Tipo de documento desconocido: '{type_id}'")
     return cls()

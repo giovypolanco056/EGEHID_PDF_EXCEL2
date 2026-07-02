@@ -112,6 +112,8 @@ class BaseProcessor(ABC):
         ...
 
     @abstractmethod
-    def generar_excel(self, documentos: list, ruta_salida: str) -> None:
+    def generar_excel(
+        self, documentos: list, ruta_salida: str, tipo_documento: Optional[str] = None
+    ) -> None:
         """Genera el Excel de salida con los documentos procesados."""
         ...

@@ -127,15 +127,30 @@ def extraer_detalle(palabras: list, numero_documento: Optional[str] = None) -> l
         (w for w in palabras if w["text"].strip().lower().replace(":", "") == "concepto"),
         None,
     )
-    palabra_total_rd = next(
-        (w for w in palabras if "RD$" in w["text"] or "USD" in w["text"]),
-        None,
-    )
-
-    if palabra_concepto is None or palabra_total_rd is None:
+    if palabra_concepto is None:
         return []
 
-    top_cabecera   = palabra_concepto["top"]
+    top_cabecera = palabra_concepto["top"]
+
+    # La palabra de monto debe estar en la MISMA fila que "Concepto"
+    # (es el encabezado de columna, no cualquier "RD$"/"USD" del texto,
+    # que podría aparecer antes en subtítulos o totales).
+    palabra_total_rd = next(
+        (w for w in palabras
+         if ("RD$" in w["text"] or "USD" in w["text"])
+         and abs(w["top"] - top_cabecera) <= 3),
+        None,
+    )
+    # Respaldo: si no hay ninguna en la fila de cabecera, tomar la primera.
+    if palabra_total_rd is None:
+        palabra_total_rd = next(
+            (w for w in palabras if "RD$" in w["text"] or "USD" in w["text"]),
+            None,
+        )
+
+    if palabra_total_rd is None:
+        return []
+
     x_inicio_monto = palabra_total_rd["x0"] - 15  # margen de tolerancia
 
     # Línea de "Total en RD$" marca el fin de la tabla
