@@ -38,6 +38,23 @@ FORMATO_NUM   = "#,##0.00"
 
 NOMBRE_HOJA = "Facturacion"
 
+# Fecha de expiración del NCF (autorización e-CF de la DGII). Es un valor
+# FIJO que no aparece en el PDF; el portal EGEHID lo exige en la columna
+# "Fecha Expiracion NCF" de las plantillas de Factura y Nota de Débito.
+# Actualízalo cuando la DGII renueve la vigencia de la secuencia.
+FECHA_EXPIRACION_NCF = datetime(2027, 12, 31)
+
+
+def _a_entero(valor):
+    """Convierte un texto puramente numérico a int (sin ceros a la izquierda);
+    en cualquier otro caso devuelve el valor tal cual. El portal espera
+    'Numero Factura Interna' y 'RNC Comprador' como números, no como texto."""
+    if isinstance(valor, str):
+        v = valor.strip()
+        if v.isdigit() and (v == "0" or not v.startswith("0")):
+            return int(v)
+    return valor
+
 
 # ════════════════════════════════════════════════════════════════════════════
 # DEFINICIÓN DE LAS 3 PLANTILLAS
@@ -333,7 +350,7 @@ def obtener_documentos_existentes(ruta_excel: str) -> set:
 
 
 # ── Construcción de filas ─────────────────────────────────────────────────────
-def _construir_filas(documentos: list, claves: list, d_map: dict) -> list:
+def _construir_filas(documentos: list, claves: list, d_map: dict, tipo: str) -> list:
     """
     Construye las filas E y D para cada documento.
 
@@ -342,12 +359,16 @@ def _construir_filas(documentos: list, claves: list, d_map: dict) -> list:
     que luego se resuelven a sus valores reales del PDF.
 
     Valores fijos por regla de negocio del portal EGEHID:
-      - Fila E: ind_ingreso=1, tipo_pago=2, cod_modificacion=3
-      - Fila D: d_ind_bien_servicio=2, d_ind_tasa_itbis=4, termino_pago=0
+      - Fila E: ind_ingreso=1, tipo_pago=2, termino_pago=0
+                cod_modificacion=3 SOLO en notas de crédito/débito
+                fecha_expiracion_ncf = constante (Factura y Nota de Débito)
+      - Fila D: d_ind_bien_servicio=2, d_ind_tasa_itbis=4
     Cualquier otro valor proviene exclusivamente del PDF.
     """
     # Invertir d_map para poder asignar: clave_interna ← valor_semántico
     inv_map = {v: k for k, v in d_map.items()}
+
+    es_nota = tipo in ("nota_credito", "nota_debito")
 
     filas = []
     for doc in documentos:
@@ -359,19 +380,26 @@ def _construir_filas(documentos: list, claves: list, d_map: dict) -> list:
         e["tipo_linea"]           = "E"
         e["ncf"]                  = enc.get("ncf")
         e["fecha_documento"]      = enc.get("fecha_documento")
-        e["numero_documento"]     = enc.get("numero_documento")
+        e["numero_documento"]     = _a_entero(enc.get("numero_documento"))
         e["ind_ingreso"]          = 1      # Tipo de Ingresos — regla de negocio
         e["tipo_pago"]            = 2      # Tipo de Pago — regla de negocio
         e["fecha_vencimiento"]    = enc.get("fecha_vencimiento")
         e["moneda"]               = enc.get("moneda")
         e["tasa_cambio"]          = None
-        e["rnc_cliente"]          = enc.get("rnc_cliente")
+        e["rnc_cliente"]          = _a_entero(enc.get("rnc_cliente"))
         e["cliente"]              = enc.get("cliente")
         e["ncf_modificado"]       = enc.get("ncf_modificado")
         e["rnc_otro"]             = None
         e["fecha_ncf_modificado"] = enc.get("fecha_ncf_modificado")
-        e["cod_modificacion"]     = 3      # Código de Modificación — regla de negocio
         e["nota"]                 = enc.get("observaciones")
+        # Fecha Expiración NCF: valor fijo, solo existe la columna en las
+        # plantillas de Factura y Nota de Débito (no en Nota de Crédito).
+        if "fecha_expiracion_ncf" in e:
+            e["fecha_expiracion_ncf"] = FECHA_EXPIRACION_NCF
+        # Código de Modificación: aplica únicamente a notas (crédito/débito),
+        # que modifican otro comprobante. Las facturas lo dejan vacío.
+        if "cod_modificacion" in e and es_nota:
+            e["cod_modificacion"] = 3
         # Campos exclusivos de ND y Factura (None en NC por no existir la clave)
         if "termino_pago" in e:
             e["termino_pago"] = 0          # Término de Pago — regla de negocio
@@ -403,7 +431,10 @@ def _construir_filas(documentos: list, claves: list, d_map: dict) -> list:
                 "d_ind_tasa_itbis":    4,                         # regla de negocio
                 "d_cantidad":          linea.get("cantidad"),     # del PDF (o 1.0)
                 "d_precio_unitario":   precio_unitario,           # monto / cantidad
-                "d_unidad_medida":     linea.get("unidad_medida"),# del PDF (o None)
+                # Unidad de Medida se deja vacía a propósito: la plantilla
+                # oficial no la trae y la DGII espera un código de catálogo,
+                # no el texto libre del PDF ("kW", "kWh", …).
+                "d_unidad_medida":     None,
             }
 
             # Asignar cada valor semántico a la clave interna correcta de esta plantilla
@@ -553,6 +584,7 @@ def generar_excel(documentos: list, ruta_salida: str, tipo_documento: str | None
         tipo_documento = documentos[0]["encabezado"].get("tipo_documento")
 
     cols, claves, d_map = _resolver_plantilla(tipo_documento)
+    tipo_efectivo = tipo_documento if tipo_documento in PLANTILLAS else TIPO_POR_DEFECTO
 
     ruta = Path(ruta_salida)
     hoja_existente = False
@@ -577,7 +609,7 @@ def generar_excel(documentos: list, ruta_salida: str, tipo_documento: str | None
                     fecha_documento=enc.get("fecha_documento"),
                 )
 
-    filas = _construir_filas(documentos, claves, d_map)
+    filas = _construir_filas(documentos, claves, d_map, tipo_efectivo)
     _escribir_hoja(wb, filas, cols, hoja_existente=hoja_existente)
     ruta.parent.mkdir(parents=True, exist_ok=True)
     wb.save(str(ruta))
