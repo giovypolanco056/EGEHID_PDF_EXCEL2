@@ -1,16 +1,18 @@
 @echo off
 cd /d "%~dp0"
 
-rem Lanzador del launcher de Python en modo ventana (sin consola)
-where py >nul 2>&1
-if %errorlevel%==0 (
-    start "" /B py -w main.py
-    exit /b
-)
+rem Ejecuta la app sin ventana de consola.
+rem pythonw / pyw = interprete de Python en modo "windowed" (sin consola).
 
 where pythonw >nul 2>&1
 if %errorlevel%==0 (
-    start "" /B pythonw main.py
+    start "" pythonw main.py
+    exit /b
+)
+
+where pyw >nul 2>&1
+if %errorlevel%==0 (
+    start "" pyw main.py
     exit /b
 )
 
